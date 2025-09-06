@@ -9,10 +9,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Chosen Palette: Warm Neutrals (Beige, Taupe, Soft Gray) with a single subtle accent color (Muted Blue). -->
     <!-- Application Structure Plan: A two-column SPA layout with a fixed sidebar for navigation and a dynamic main content area. The sidebar allows users to select an algorithm category and a specific algorithm. Clicking an algorithm instantly updates the main view to show its explanation, an interactive visualization, and a code snippet. This structure is chosen for its clarity and ease of navigation, allowing users to quickly jump between different topics without losing context, which is ideal for a learning tool. -->
-    <!-- Visualization & Content Choices: 
-    - Linear Search: Goal=Inform. Method=Animated array traversal. Interaction=User triggers a step-by-step traversal highlighting the current element being checked. Justification=Shows the simple, sequential nature of the algorithm and contrasts it with binary search. Library=Vanilla JS + CSS transitions.
+    <!-- Visualization & Content Choices:
+    - Linear Search: Goal=Inform. Method=Animated array traversal. Interaction=User triggers a step-by-step traversal highlighting the current element being checked. Justification=Shows the simple, sequential nature of the algorithm and contrasts with binary search. Library=Vanilla JS + CSS transitions.
     - Binary Search: Goal=Inform/Change. Method=Animated array (HTML divs). Interaction=User triggers search animation highlighting pointers and discarded sections. Justification=Clearly shows the divide-and-conquer strategy. Library=Vanilla JS + CSS transitions.
     - Bubble Sort: Goal=Compare/Change. Method=Animated bar chart. Interaction=User triggers sort animation showing element comparisons and swaps. Justification=Visually demonstrates the inefficiency and step-by-step nature of the sort. Library=Chart.js (for the bar chart base) updated via JS.
+    - Insertion Sort: Goal=Inform. Method=Animated array traversal with highlighting of sorted/unsorted parts. Interaction=User triggers sort animation highlighting the element being inserted. Justification=Clearly shows the "building a sorted sublist" process. Library=Vanilla JS + CSS transitions.
+    - Merge Sort: Goal=Inform. Method=Animated array split and merge. Interaction=User triggers the sort, which visualizes the array splitting and then merging back together. Justification=Illustrates the recursive "divide and conquer" strategy. Library=Vanilla JS + CSS transitions.
+    - Heap Sort: Goal=Inform. Method=Animated bar chart. Interaction=User triggers sort, showing the heapify and extraction process. Justification=Demonstrates the two distinct phases of this algorithm. Library=Chart.js updated via JS.
+    - Quick Sort: Goal=Inform. Method=Animated array traversal with pivot highlighting. Interaction=User triggers sort, showing the partitioning process. Justification=Clearly shows the partitioning step which is key to its performance. Library=Vanilla JS + CSS transitions.
+    - Counting Sort: Goal=Inform. Method=Animated bar charts for count array, position array, and final array. Interaction=User triggers sort, and the process of counting, accumulating, and placing elements is visualized. Justification=Illustrates a non-comparison sort suitable for specific data types. Library=Chart.js updated via JS.
+    - Radix Sort: Goal=Inform. Method=Animated display of numbers moving between buckets. Interaction=User triggers sort, and numbers are distributed into and collected from buckets based on the current digit. Justification=Effectively demonstrates a non-comparison sort by digit. Library=Vanilla JS + CSS transitions.
     - BFS/DFS: Goal=Organize/Process. Method=Animated graph traversal on an HTML Canvas. Interaction=User starts traversal, nodes are highlighted in sequence. Justification=Effectively illustrates the difference in exploration patterns between the two algorithms. Library=HTML Canvas API + Vanilla JS. -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
@@ -79,6 +85,15 @@
             background-color: #A0AEC0;
             cursor: not-allowed;
         }
+        .radix-bucket {
+            min-height: 60px;
+            border: 1px dashed #A0AEC0;
+            border-radius: 0.25rem;
+            padding: 0.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -96,6 +111,12 @@
                 <div>
                     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider px-2">Sorting</h2>
                     <a href="#bubble-sort" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Bubble Sort</a>
+                    <a href="#insertion-sort" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Insertion Sort</a>
+                    <a href="#merge-sort" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Merge Sort</a>
+                    <a href="#heap-sort" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Heap Sort</a>
+                    <a href="#quick-sort" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Quick Sort</a>
+                    <a href="#counting-sort" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Counting Sort</a>
+                    <a href="#radix-sort" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Radix Sort</a>
                 </div>
                 <div>
                     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider px-2">Graph Traversal</h2>
@@ -203,6 +224,274 @@
                             <canvas id="bbs-chart"></canvas>
                         </div>
                         <div id="bbs-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>`,
+            },
+            'insertion-sort': {
+                title: 'Insertion Sort',
+                description: "Insertion sort is a simple sorting algorithm that builds the final sorted array one item at a time. It is much less efficient on large lists than more advanced algorithms such as quicksort, heapsort, or merge sort.",
+                howItWorks: [
+                    "Start with a sorted sub-array of size one (the first element).",
+                    "Take the next unsorted element and 'insert' it into its correct position within the sorted sub-array.",
+                    "This insertion involves shifting all elements larger than the key one position to the right.",
+                    "Repeat this process for all elements until the entire array is sorted."
+                ],
+                code: `def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and key < arr[j]:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+    return arr`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                         <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <button id="is-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Sort</button>
+                            <button id="is-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div id="is-array-container" class="flex justify-center items-center space-x-1 h-24 text-sm md:text-base"></div>
+                        <div id="is-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>
+                `,
+            },
+            'merge-sort': {
+                title: 'Merge Sort',
+                description: "Merge Sort is a 'divide and conquer' sorting algorithm. It works by splitting the array in half, sorting each half recursively, and then merging the sorted halves back together. Its efficiency makes it a popular choice for large datasets.",
+                howItWorks: [
+                    "Recursively divide the unsorted array into two halves until you have sub-arrays of size one. A single-element array is considered sorted.",
+                    "Merge the sub-arrays back together in sorted order. For two sorted sub-arrays, you repeatedly compare the first element of each and move the smaller one to a new, merged array.",
+                    "Repeat the merging process until all sub-arrays have been combined into a single sorted array."
+                ],
+                code: `def merge_sort(arr):
+    if len(arr) > 1:
+        mid = len(arr) // 2
+        left_half = arr[:mid]
+        right_half = arr[mid:]
+
+        merge_sort(left_half)
+        merge_sort(right_half)
+
+        i = j = k = 0
+        while i < len(left_half) and j < len(right_half):
+            if left_half[i] < right_half[j]:
+                arr[k] = left_half[i]
+                i += 1
+            else:
+                arr[k] = right_half[j]
+                j += 1
+            k += 1
+
+        while i < len(left_half):
+            arr[k] = left_half[i]
+            i += 1
+            k += 1
+
+        while j < len(right_half):
+            arr[k] = right_half[j]
+            j += 1
+            k += 1
+    return arr`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                         <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <button id="ms-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Sort</button>
+                            <button id="ms-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div id="ms-array-container" class="flex flex-col items-center justify-center space-y-4"></div>
+                        <div id="ms-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>
+                `,
+            },
+            'heap-sort': {
+                title: 'Heap Sort',
+                description: "Heap sort is an efficient, comparison-based sorting algorithm that uses a binary heap data structure. It can be thought of as an improved selection sort, where instead of linearly scanning for the maximum value, the max-heap data structure is used to find it more efficiently.",
+                howItWorks: [
+                    "First, build a max-heap from the input data. A max-heap is a binary tree where the value of a parent node is greater than or equal to the values of its children.",
+                    "The largest item is stored at the root of the heap. Swap it with the last element of the array.",
+                    "Reduce the size of the heap by one and 'heapify' the root of the new, smaller heap to restore the heap property.",
+                    "Repeat this process until all elements are sorted."
+                ],
+                code: `def heapify(arr, n, i):
+    largest = i
+    l = 2 * i + 1
+    r = 2 * i + 2
+    
+    if l < n and arr[l] > arr[largest]:
+        largest = l
+    
+    if r < n and arr[r] > arr[largest]:
+        largest = r
+    
+    if largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        heapify(arr, n, largest)
+
+def heap_sort(arr):
+    n = len(arr)
+    for i in range(n // 2 - 1, -1, -1):
+        heapify(arr, n, i)
+
+    for i in range(n - 1, 0, -1):
+        arr[i], arr[0] = arr[0], arr[i]
+        heapify(arr, i, 0)
+    return arr`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                        <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <button id="hs-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Sort</button>
+                            <button id="hs-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="hs-chart"></canvas>
+                        </div>
+                        <div id="hs-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>`,
+            },
+            'quick-sort': {
+                title: 'Quick Sort',
+                description: "Quick sort is a highly efficient 'divide and conquer' sorting algorithm. It selects a 'pivot' element and partitions the other elements into two sub-arrays, according to whether they are less than or greater than the pivot. The sub-arrays are then recursively sorted.",
+                howItWorks: [
+                    "Choose a pivot element from the array.",
+                    "Partition the array around the pivot. All elements smaller than the pivot are moved to its left, and all elements greater are moved to its right.",
+                    "Recursively apply the above steps to the sub-array of elements with smaller values and separately to the sub-array of elements with greater values.",
+                    "This process continues until the entire array is sorted."
+                ],
+                code: `def partition(arr, low, high):
+    i = low - 1
+    pivot = arr[high]
+    for j in range(low, high):
+        if arr[j] <= pivot:
+            i = i + 1
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+def quick_sort(arr, low, high):
+    if low < high:
+        pi = partition(arr, low, high)
+        quick_sort(arr, low, pi - 1)
+        quick_sort(arr, pi + 1, high)
+    return arr`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                         <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <button id="qs-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Sort</button>
+                            <button id="qs-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div id="qs-array-container" class="flex justify-center items-center space-x-1 h-24 text-sm md:text-base"></div>
+                        <div id="qs-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>
+                `,
+            },
+            'counting-sort': {
+                title: 'Counting Sort',
+                description: "Counting sort is a non-comparison based sorting algorithm. It works by counting the number of occurrences of each unique element in the input array. It is efficient when the range of input data is not significantly larger than the number of items to be sorted.",
+                howItWorks: [
+                    "Create a count array to store the frequency of each element in the input array.",
+                    "Modify the count array to store the prefix sum, which gives the final position of each element in the sorted output.",
+                    "Build the output array by placing each element from the input array into its correct sorted position."
+                ],
+                code: `def counting_sort(arr):
+    max_val = max(arr)
+    count = [0] * (max_val + 1)
+    
+    for num in arr:
+        count[num] += 1
+    
+    for i in range(1, len(count)):
+        count[i] += count[i - 1]
+    
+    output = [0] * len(arr)
+    
+    for num in reversed(arr):
+        output[count[num] - 1] = num
+        count[num] -= 1
+        
+    return output`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                        <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <button id="cs-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Sort</button>
+                            <button id="cs-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div class="flex flex-col items-center space-y-8">
+                            <div>
+                                <h3 class="text-lg font-bold mb-2 text-center">Input Array</h3>
+                                <div class="chart-container">
+                                    <canvas id="cs-input-chart"></canvas>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2 text-center">Count Array</h3>
+                                <div class="chart-container">
+                                    <canvas id="cs-count-chart"></canvas>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2 text-center">Output Array</h3>
+                                <div class="chart-container">
+                                    <canvas id="cs-output-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="cs-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>`,
+            },
+            'radix-sort': {
+                title: 'Radix Sort',
+                description: "Radix sort is a non-comparison based integer sorting algorithm. It sorts data with integer keys by grouping keys by the individual digits which share the same significant position and value. It is best used for sorting integers or strings.",
+                howItWorks: [
+                    "Find the maximum number to determine the number of digits to sort by.",
+                    "Start with the least significant digit (LSD) and perform a stable sort (like Counting Sort) on the input array based on that digit.",
+                    "Repeat this process for each subsequent digit, moving from right to left (LSD to MSD), until all digits are sorted.",
+                    "After the last pass, the array will be fully sorted."
+                ],
+                code: `def counting_sort_radix(arr, exp):
+    n = len(arr)
+    output = [0] * n
+    count = [0] * 10
+    
+    for i in range(n):
+        index = (arr[i] // exp) % 10
+        count[index] += 1
+    
+    for i in range(1, 10):
+        count[i] += count[i - 1]
+    
+    i = n - 1
+    while i >= 0:
+        index = (arr[i] // exp) % 10
+        output[count[index] - 1] = arr[i]
+        count[index] -= 1
+        i -= 1
+        
+    for i in range(n):
+        arr[i] = output[i]
+
+def radix_sort(arr):
+    max1 = max(arr)
+    exp = 1
+    while max1 // exp > 0:
+        counting_sort_radix(arr, exp)
+        exp *= 10
+    return arr`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                        <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <button id="rs-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Sort</button>
+                            <button id="rs-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div class="flex justify-center items-center space-x-1 mb-4">
+                            <div class="font-bold text-lg">Array:</div>
+                            <div id="rs-array-container" class="flex space-x-2 p-2 rounded-lg bg-gray-100"></div>
+                        </div>
+                        <div id="rs-buckets-container" class="flex flex-col items-center space-y-4">
+                            <div class="grid grid-cols-5 gap-4 w-full md:w-3/4 lg:w-2/3">
+                                <!-- Buckets will be rendered here -->
+                            </div>
+                        </div>
+                        <div id="rs-status" class="text-center mt-2 font-medium h-6"></div>
                     </div>`,
             },
             'bfs': {
@@ -358,6 +647,12 @@ def bfs(graph, start_node):
             if (id === 'linear-search') setupLinearSearch();
             if (id === 'binary-search') setupBinarySearch();
             if (id === 'bubble-sort') setupBubbleSort();
+            if (id === 'insertion-sort') setupInsertionSort();
+            if (id === 'merge-sort') setupMergeSort();
+            if (id === 'heap-sort') setupHeapSort();
+            if (id === 'quick-sort') setupQuickSort();
+            if (id === 'counting-sort') setupCountingSort();
+            if (id === 'radix-sort') setupRadixSort();
             if (id === 'bfs') setupGraph('bfs');
             if (id === 'dfs') setupGraph('dfs');
         }
@@ -581,6 +876,517 @@ def bfs(graph, start_node):
                 }
                 statusEl.textContent = 'Sort complete!';
                 createChart(arr);
+                enableControls();
+            };
+
+            resetUI();
+        }
+
+        async function setupInsertionSort() {
+            const container = document.getElementById('is-array-container');
+            const statusEl = document.getElementById('is-status');
+            const startBtn = document.getElementById('is-start-btn');
+            const resetBtn = document.getElementById('is-reset-btn');
+            let array = [12, 11, 13, 5, 6];
+            
+            const createArrayUI = (arr, sortedIndex, keyIndex) => {
+                container.innerHTML = '';
+                arr.forEach((val, i) => {
+                    const el = document.createElement('div');
+                    el.className = `w-12 h-12 flex items-center justify-center border-2 rounded transition-all duration-500`;
+                    if (i <= sortedIndex) {
+                         el.classList.add('bg-green-400', 'border-green-600');
+                    } else {
+                         el.classList.add('bg-gray-100', 'border-gray-400');
+                    }
+                    if (i === keyIndex) {
+                        el.classList.add('bg-blue-300', 'border-blue-500');
+                        el.classList.remove('bg-gray-100');
+                    }
+                    el.textContent = val;
+                    container.appendChild(el);
+                });
+            };
+
+            const resetUI = () => {
+                array = [12, 11, 13, 5, 6];
+                createArrayUI(array, 0, -1);
+                statusEl.textContent = 'Click Sort to begin.';
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+
+            startBtn.onclick = async () => {
+                if(animationRunning) return;
+                disableControls();
+                let arr = [...array];
+                let n = arr.length;
+                
+                for (let i = 1; i < n; i++) {
+                    let key = arr[i];
+                    let j = i - 1;
+                    
+                    statusEl.textContent = `Picking element ${key} at index ${i}.`;
+                    createArrayUI(arr, i - 1, i);
+                    await sleep(1000);
+
+                    while (j >= 0 && arr[j] > key) {
+                        statusEl.textContent = `Shifting ${arr[j]} to the right to make space.`;
+                        arr[j + 1] = arr[j];
+                        createArrayUI(arr, i, j + 1);
+                        await sleep(500);
+                        j = j - 1;
+                    }
+                    arr[j + 1] = key;
+                    statusEl.textContent = `Inserting ${key} into sorted position.`;
+                    createArrayUI(arr, i, j + 1);
+                    await sleep(1000);
+                }
+
+                statusEl.textContent = 'Sort complete!';
+                createArrayUI(arr, n, -1);
+                enableControls();
+            };
+
+            resetUI();
+        }
+        
+        async function setupMergeSort() {
+            const container = document.getElementById('ms-array-container');
+            const statusEl = document.getElementById('ms-status');
+            const startBtn = document.getElementById('ms-start-btn');
+            const resetBtn = document.getElementById('ms-reset-btn');
+            let array = [38, 27, 43, 3, 9, 82, 10];
+            
+            const createArrayUI = (arr, highlights = []) => {
+                container.innerHTML = '';
+                const row = document.createElement('div');
+                row.className = "flex justify-center items-center space-x-1";
+                arr.forEach((val, i) => {
+                    const el = document.createElement('div');
+                    el.className = `w-10 h-10 flex items-center justify-center border-2 rounded transition-all duration-500`;
+                    el.textContent = val;
+                    if (highlights[i]) {
+                        el.classList.add(highlights[i]);
+                    } else {
+                        el.classList.add('bg-gray-100', 'border-gray-400');
+                    }
+                    row.appendChild(el);
+                });
+                container.appendChild(row);
+            };
+
+            const resetUI = () => {
+                array = [38, 27, 43, 3, 9, 82, 10];
+                createArrayUI(array);
+                statusEl.textContent = 'Click Sort to begin.';
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+            
+            // Simplified, pre-defined steps for visualization
+            const steps = [
+                { text: 'Starting with the array.', data: [38, 27, 43, 3, 9, 82, 10], highlights: [] },
+                { text: 'Dividing the array in half.', data: [38, 27, 43, 3, 9, 82, 10], highlights: ['bg-red-200', 'bg-red-200', 'bg-red-200', 'bg-red-200', 'bg-blue-200', 'bg-blue-200', 'bg-blue-200'] },
+                { text: 'Further dividing the left half.', data: [38, 27, 43, 3, 9, 82, 10], highlights: ['bg-red-200', 'bg-red-200', 'bg-purple-200', 'bg-purple-200', 'bg-blue-200', 'bg-blue-200', 'bg-blue-200'] },
+                { text: 'Dividing until single elements.', data: [38, 27, 43, 3, 9, 82, 10], highlights: ['bg-yellow-200', 'bg-green-200', 'bg-yellow-200', 'bg-green-200', 'bg-yellow-200', 'bg-green-200', 'bg-yellow-200'] },
+                { text: 'Merging sub-arrays: [38, 27] becomes [27, 38].', data: [27, 38, 43, 3, 9, 82, 10], highlights: ['bg-green-400', 'bg-green-400', 'bg-gray-100', 'bg-gray-100', 'bg-gray-100', 'bg-gray-100', 'bg-gray-100'] },
+                { text: 'Merging [43, 3] becomes [3, 43].', data: [27, 38, 3, 43, 9, 82, 10], highlights: ['bg-gray-100', 'bg-gray-100', 'bg-green-400', 'bg-green-400', 'bg-gray-100', 'bg-gray-100', 'bg-gray-100'] },
+                { text: 'Merging the first half: [27, 38] and [3, 43] become [3, 27, 38, 43].', data: [3, 27, 38, 43, 9, 82, 10], highlights: ['bg-green-400', 'bg-green-400', 'bg-green-400', 'bg-green-400', 'bg-gray-100', 'bg-gray-100', 'bg-gray-100'] },
+                { text: 'Merging the final sorted halves.', data: [3, 9, 10, 27, 38, 43, 82], highlights: ['bg-green-400', 'bg-green-400', 'bg-green-400', 'bg-green-400', 'bg-green-400', 'bg-green-400', 'bg-green-400'] }
+            ];
+
+            startBtn.onclick = async () => {
+                if(animationRunning) return;
+                disableControls();
+                
+                for (const step of steps) {
+                    statusEl.textContent = step.text;
+                    createArrayUI(step.data, step.highlights);
+                    await sleep(1500);
+                }
+                
+                statusEl.textContent = 'Sort complete!';
+                enableControls();
+            };
+
+            resetUI();
+        }
+
+        async function setupHeapSort() {
+            const ctx = document.getElementById('hs-chart').getContext('2d');
+            const statusEl = document.getElementById('hs-status');
+            const startBtn = document.getElementById('hs-start-btn');
+            const resetBtn = document.getElementById('hs-reset-btn');
+            let data = [82, 27, 10, 3, 9, 38, 43];
+            let n = data.length;
+            
+            const createChart = (arr, highlight = [], sorted = []) => {
+                if (currentChart) currentChart.destroy();
+                const colors = arr.map((_, i) => {
+                    if (sorted.includes(i)) return 'rgba(54, 162, 235, 1)';
+                    if (highlight.includes(i)) return 'rgba(255, 99, 132, 0.8)';
+                    return 'rgba(54, 162, 235, 0.6)';
+                });
+
+                currentChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: arr.map(String),
+                        datasets: [{
+                            label: 'Value',
+                            data: arr,
+                            backgroundColor: colors,
+                            borderColor: colors.map(c => c.replace('0.6', '1').replace('0.8', '1')),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                        scales: {
+                            y: { beginAtZero: true },
+                            x: { ticks: { font: { size: 14 } } }
+                        },
+                        animation: { duration: 200 }
+                    }
+                });
+            };
+
+            async function heapify(arr, n, i) {
+                let largest = i;
+                let l = 2 * i + 1;
+                let r = 2 * i + 2;
+                
+                if (l < n && arr[l] > arr[largest]) {
+                    largest = l;
+                }
+                
+                if (r < n && arr[r] > arr[largest]) {
+                    largest = r;
+                }
+                
+                if (largest !== i) {
+                    statusEl.textContent = `Swapping ${arr[i]} and ${arr[largest]} to maintain heap property.`;
+                    [arr[i], arr[largest]] = [arr[largest], arr[i]];
+                    createChart(arr, [i, largest]);
+                    await sleep(1000);
+                    await heapify(arr, n, largest);
+                }
+            }
+            
+            async function sortAndAnimate() {
+                let arr = [...data];
+                
+                statusEl.textContent = 'Building a max-heap...';
+                createChart(arr);
+                await sleep(1000);
+
+                for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+                    await heapify(arr, n, i);
+                }
+                statusEl.textContent = 'Heap build complete. Starting sort...';
+                await sleep(1000);
+
+                for (let i = n - 1; i > 0; i--) {
+                    statusEl.textContent = `Swapping root (${arr[0]}) with last element (${arr[i]}).`;
+                    createChart(arr, [0, i]);
+                    await sleep(1000);
+                    [arr[i], arr[0]] = [arr[0], arr[i]];
+                    
+                    statusEl.textContent = `Re-heapifying the remaining array.`;
+                    createChart(arr, [0], Array.from({length: n - i}).map((_, j) => i + j));
+                    await sleep(1000);
+                    
+                    await heapify(arr, i, 0);
+                }
+                statusEl.textContent = 'Sort complete!';
+                createChart(arr, [], Array.from({length: n}).map((_, i) => i));
+            }
+
+            const resetUI = () => {
+                data = [82, 27, 10, 3, 9, 38, 43];
+                statusEl.textContent = 'Click Sort to begin.';
+                createChart(data);
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+            startBtn.onclick = async () => {
+                if(animationRunning) return;
+                disableControls();
+                await sortAndAnimate();
+                enableControls();
+            };
+
+            resetUI();
+        }
+
+        async function setupQuickSort() {
+            const container = document.getElementById('qs-array-container');
+            const statusEl = document.getElementById('qs-status');
+            const startBtn = document.getElementById('qs-start-btn');
+            const resetBtn = document.getElementById('qs-reset-btn');
+            let array = [10, 7, 8, 9, 1, 5];
+            
+            const createArrayUI = (arr, low, high, pivotIndex, i, j) => {
+                container.innerHTML = '';
+                arr.forEach((val, index) => {
+                    const el = document.createElement('div');
+                    el.className = `w-12 h-12 flex items-center justify-center border-2 rounded transition-all duration-500`;
+                    el.textContent = val;
+                    el.classList.add('bg-gray-100', 'border-gray-400');
+                    if (index >= low && index <= high) {
+                        el.classList.remove('bg-gray-100');
+                        el.classList.add('bg-yellow-200');
+                    }
+                    if (index === pivotIndex) {
+                        el.classList.remove('bg-yellow-200');
+                        el.classList.add('bg-red-300');
+                    }
+                    if (index === i) {
+                        el.classList.add('bg-green-300');
+                    }
+                    if (index === j) {
+                        el.classList.add('bg-blue-300');
+                    }
+                    container.appendChild(el);
+                });
+            };
+            
+            async function partitionAndAnimate(arr, low, high) {
+                let pivot = arr[high];
+                let i = low - 1;
+                
+                statusEl.textContent = `Partitioning from index ${low} to ${high}. Pivot is ${pivot}.`;
+                createArrayUI(arr, low, high, high, i, low);
+                await sleep(1500);
+                
+                for (let j = low; j < high; j++) {
+                    createArrayUI(arr, low, high, high, i, j);
+                    await sleep(500);
+                    if (arr[j] < pivot) {
+                        i++;
+                        statusEl.textContent = `Found element ${arr[j]} smaller than pivot. Swapping with ${arr[i]}.`;
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                        createArrayUI(arr, low, high, high, i, j);
+                        await sleep(1000);
+                    }
+                }
+                
+                statusEl.textContent = `Placing pivot ${pivot} in its correct position.`;
+                [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+                createArrayUI(arr, low, high, i + 1, i + 1, -1);
+                await sleep(1000);
+                return i + 1;
+            }
+
+            async function quickSortAnimate(arr, low, high) {
+                if (low < high) {
+                    let pi = await partitionAndAnimate(arr, low, high);
+                    
+                    await quickSortAnimate(arr, low, pi - 1);
+                    await quickSortAnimate(arr, pi + 1, high);
+                }
+            }
+
+            const resetUI = () => {
+                array = [10, 7, 8, 9, 1, 5];
+                createArrayUI(array, -1, -1, -1, -1, -1);
+                statusEl.textContent = 'Click Sort to begin.';
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+            startBtn.onclick = async () => {
+                if(animationRunning) return;
+                disableControls();
+                let arr = [...array];
+                await quickSortAnimate(arr, 0, arr.length - 1);
+                statusEl.textContent = 'Sort complete!';
+                createArrayUI(arr, -1, -1, -1, -1, -1);
+                document.querySelectorAll('#qs-array-container div').forEach(el => {
+                    el.classList.remove('bg-gray-100', 'border-gray-400');
+                    el.classList.add('bg-green-400', 'border-green-600');
+                });
+                enableControls();
+            };
+
+            resetUI();
+        }
+
+        async function setupCountingSort() {
+            const inputCtx = document.getElementById('cs-input-chart').getContext('2d');
+            const countCtx = document.getElementById('cs-count-chart').getContext('2d');
+            const outputCtx = document.getElementById('cs-output-chart').getContext('2d');
+            const statusEl = document.getElementById('cs-status');
+            const startBtn = document.getElementById('cs-start-btn');
+            const resetBtn = document.getElementById('cs-reset-btn');
+            
+            const initialArray = [4, 2, 2, 8, 3, 3, 1, 0, 0];
+            const maxVal = Math.max(...initialArray);
+            let inputChart, countChart, outputChart;
+            
+            const createCharts = (inputData, countData, outputData) => {
+                if (inputChart) inputChart.destroy();
+                if (countChart) countChart.destroy();
+                if (outputChart) outputChart.destroy();
+
+                inputChart = new Chart(inputCtx, {
+                    type: 'bar',
+                    data: { labels: inputData.map(String), datasets: [{ data: inputData, backgroundColor: 'rgba(54, 162, 235, 0.6)' }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+
+                countChart = new Chart(countCtx, {
+                    type: 'bar',
+                    data: { labels: Array.from({length: maxVal + 1}, (_, i) => i), datasets: [{ data: countData, backgroundColor: 'rgba(255, 99, 132, 0.6)' }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+                
+                outputChart = new Chart(outputCtx, {
+                    type: 'bar',
+                    data: { labels: Array.from({length: initialArray.length}, (_, i) => i), datasets: [{ data: outputData, backgroundColor: 'rgba(75, 192, 192, 0.6)' }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+            };
+
+            const resetUI = () => {
+                createCharts(initialArray, Array(maxVal + 1).fill(0), Array(initialArray.length).fill(null));
+                statusEl.textContent = 'Click Sort to begin.';
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+            
+            startBtn.onclick = async () => {
+                if(animationRunning) return;
+                disableControls();
+                
+                let arr = [...initialArray];
+                let count = Array(maxVal + 1).fill(0);
+                let output = Array(arr.length).fill(null);
+                
+                statusEl.textContent = 'Step 1: Counting occurrences of each element.';
+                await sleep(1500);
+                for (const num of arr) {
+                    count[num]++;
+                    createCharts(arr, count, output);
+                    statusEl.textContent = `Counting... Found a ${num}. Count for ${num} is now ${count[num]}.`;
+                    await sleep(500);
+                }
+                
+                statusEl.textContent = 'Step 2: Calculating prefix sums for the count array.';
+                await sleep(1500);
+                for (let i = 1; i < count.length; i++) {
+                    count[i] += count[i-1];
+                    createCharts(arr, count, output);
+                    statusEl.textContent = `Prefix sum for index ${i} is now ${count[i]}.`;
+                    await sleep(500);
+                }
+                
+                statusEl.textContent = 'Step 3: Building the output array.';
+                await sleep(1500);
+                for (let i = arr.length - 1; i >= 0; i--) {
+                    const num = arr[i];
+                    const pos = count[num] - 1;
+                    output[pos] = num;
+                    count[num]--;
+                    createCharts(arr, count, output);
+                    statusEl.textContent = `Placing ${num} at position ${pos}.`;
+                    await sleep(1000);
+                }
+                
+                statusEl.textContent = 'Sort complete!';
+                enableControls();
+            };
+
+            resetUI();
+        }
+
+        async function setupRadixSort() {
+            const arrayContainer = document.getElementById('rs-array-container');
+            const bucketsContainer = document.getElementById('rs-buckets-container');
+            const statusEl = document.getElementById('rs-status');
+            const startBtn = document.getElementById('rs-start-btn');
+            const resetBtn = document.getElementById('rs-reset-btn');
+
+            let array = [170, 45, 75, 90, 802, 24, 2, 66];
+            
+            const createUI = (arr, buckets = null) => {
+                arrayContainer.innerHTML = arr.map(val => `<div class="w-16 h-12 flex items-center justify-center border-2 border-gray-400 bg-gray-100 rounded-lg transition-all duration-500">${val}</div>`).join('');
+                
+                bucketsContainer.innerHTML = '';
+                if (buckets) {
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-5 gap-4 w-full md:w-3/4 lg:w-2/3';
+                    for (let i = 0; i < 10; i++) {
+                        const bucketDiv = document.createElement('div');
+                        bucketDiv.className = 'radix-bucket';
+                        bucketDiv.innerHTML = `<span class="font-bold text-sm mb-1">${i}</span>`;
+                        buckets[i].forEach(val => {
+                             bucketDiv.innerHTML += `<div class="w-12 h-8 flex items-center justify-center bg-blue-300 rounded-md mb-1 text-sm">${val}</div>`;
+                        });
+                        grid.appendChild(bucketDiv);
+                    }
+                    bucketsContainer.appendChild(grid);
+                }
+            };
+            
+            async function countingSortByDigit(arr, exp) {
+                const output = [...arr];
+                const count = Array(10).fill(0);
+                const buckets = Array.from({ length: 10 }, () => []);
+                
+                for (const num of arr) {
+                    const digit = Math.floor(num / exp) % 10;
+                    count[digit]++;
+                    buckets[digit].push(num);
+                }
+                
+                statusEl.textContent = `Distributing elements into buckets by the ${exp === 1 ? 'ones' : exp === 10 ? 'tens' : 'hundreds'} digit.`;
+                createUI(arr, buckets);
+                await sleep(2000);
+                
+                let index = 0;
+                for (let i = 0; i < 10; i++) {
+                    for (const num of buckets[i]) {
+                        arr[index++] = num;
+                    }
+                }
+                
+                statusEl.textContent = `Collecting elements from buckets. Array is now: [${arr.join(', ')}]`;
+                createUI(arr);
+                await sleep(2000);
+            }
+
+            async function sortAndAnimate() {
+                let arr = [...array];
+                const maxVal = Math.max(...arr);
+                let exp = 1;
+
+                while (Math.floor(maxVal / exp) > 0) {
+                    await countingSortByDigit(arr, exp);
+                    exp *= 10;
+                }
+                statusEl.textContent = 'Sort complete!';
+            }
+
+            const resetUI = () => {
+                array = [170, 45, 75, 90, 802, 24, 2, 66];
+                createUI(array, Array.from({ length: 10 }, () => []));
+                statusEl.textContent = 'Click Sort to begin.';
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+            startBtn.onclick = async () => {
+                if(animationRunning) return;
+                disableControls();
+                await sortAndAnimate();
                 enableControls();
             };
 
