@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Algorithm Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals (Beige, Taupe, Soft Gray) with a single subtle accent color (Muted Blue). -->
+    <!-- Application Structure Plan: A two-column SPA layout with a fixed sidebar for navigation and a dynamic main content area. The sidebar allows users to select an algorithm category and a specific algorithm. Clicking an algorithm instantly updates the main view to show its explanation, an interactive visualization, and a code snippet. This structure is chosen for its clarity and ease of navigation, allowing users to quickly jump between different topics without losing context, which is ideal for a learning tool. -->
+    <!-- Visualization & Content Choices: 
+    - Linear Search: Goal=Inform. Method=Animated array traversal. Interaction=User triggers a step-by-step traversal highlighting the current element being checked. Justification=Shows the simple, sequential nature of the algorithm and contrasts it with binary search. Library=Vanilla JS + CSS transitions.
+    - Binary Search: Goal=Inform/Change. Method=Animated array (HTML divs). Interaction=User triggers search animation highlighting pointers and discarded sections. Justification=Clearly shows the divide-and-conquer strategy. Library=Vanilla JS + CSS transitions.
+    - Bubble Sort: Goal=Compare/Change. Method=Animated bar chart. Interaction=User triggers sort animation showing element comparisons and swaps. Justification=Visually demonstrates the inefficiency and step-by-step nature of the sort. Library=Chart.js (for the bar chart base) updated via JS.
+    - BFS/DFS: Goal=Organize/Process. Method=Animated graph traversal on an HTML Canvas. Interaction=User starts traversal, nodes are highlighted in sequence. Justification=Effectively illustrates the difference in exploration patterns between the two algorithms. Library=HTML Canvas API + Vanilla JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8; /* Warm neutral background */
+            color: #4A4A4A;
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active {
+            background-color: #E2E8F0; /* Subtle accent */
+            color: #2D3748;
+            font-weight: 600;
+        }
+        .code-block {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            position: relative;
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: auto;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #4a5568;
+            color: #e2e8f0;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #718096;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .viz-controls button {
+            background-color: #4299E1; /* Muted Blue accent */
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .viz-controls button:hover {
+            background-color: #3182CE;
+        }
+        .viz-controls button:disabled {
+            background-color: #A0AEC0;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="relative min-h-screen md:flex">
+        <aside class="bg-gray-100 text-gray-800 w-full md:w-64 flex-shrink-0">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-gray-900">Algorithm Explorer</h1>
+            </div>
+            <nav class="p-4 space-y-4">
+                <div>
+                    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider px-2">Searching</h2>
+                    <a href="#linear-search" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Linear Search</a>
+                    <a href="#binary-search" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Binary Search</a>
+                </div>
+                <div>
+                    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider px-2">Sorting</h2>
+                    <a href="#bubble-sort" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Bubble Sort</a>
+                </div>
+                <div>
+                    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider px-2">Graph Traversal</h2>
+                    <a href="#bfs" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Breadth-First Search</a>
+                    <a href="#dfs" class="nav-link block p-2 rounded-lg hover:bg-gray-200">Depth-First Search</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 lg:p-10">
+            <div id="content-area" class="max-w-4xl mx-auto">
+                
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const algorithmsData = {
+            'linear-search': {
+                title: 'Linear Search',
+                description: "Linear search, also known as sequential search, is the simplest search algorithm. It iterates through each element of a list one by one until it finds the target value or reaches the end of the list.",
+                howItWorks: [
+                    "Start at the first element of the list.",
+                    "Compare the current element with the target value.",
+                    "If they match, the search is successful.",
+                    "If they don't match, move to the next element and repeat the comparison.",
+                    "If you reach the end of the list without finding the target, the search is unsuccessful."
+                ],
+                code: `def linear_search(arr, target):
+    for i in range(len(arr)):
+        if arr[i] == target:
+            return i
+    return -1`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                        <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <label for="ls-target">Target:</label>
+                            <input type="number" id="ls-target" value="12" class="border rounded px-2 py-1 w-20 text-center">
+                            <button id="ls-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Search</button>
+                            <button id="ls-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div id="ls-array-container" class="flex justify-center items-end space-x-1 h-24"></div>
+                        <div id="ls-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>
+                `,
+            },
+            'binary-search': {
+                title: 'Binary Search',
+                description: "Binary search is an efficient algorithm for finding an item from a **sorted** list of items. It works by repeatedly dividing the search interval in half. This 'divide and conquer' approach makes it significantly faster than checking every single element, especially for large datasets.",
+                howItWorks: [
+                    "Start with the middle element of the sorted list.",
+                    "If the middle element is the target, you're done!",
+                    "If the target is smaller than the middle element, search the left half of the list.",
+                    "If the target is larger, search the right half.",
+                    "Repeat until the target is found or the search interval is empty."
+                ],
+                code: `def binary_search(arr, target):
+    left, right = 0, len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                        <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <label for="bs-target">Target:</label>
+                            <input type="number" id="bs-target" value="11" class="border rounded px-2 py-1 w-20 text-center">
+                            <button id="bs-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Search</button>
+                            <button id="bs-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div id="bs-array-container" class="flex justify-center items-end space-x-1 h-24"></div>
+                        <div id="bs-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>
+                `,
+            },
+            'bubble-sort': {
+                title: 'Bubble Sort',
+                description: "Bubble sort is a simple sorting algorithm that repeatedly steps through the list, compares adjacent elements, and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted. While simple to understand, it is not efficient for large lists.",
+                howItWorks: [
+                    "Start at the beginning of the list.",
+                    "Compare the first two elements. If the first is greater than the second, swap them.",
+                    "Move to the next pair and repeat the comparison and swap.",
+                    "Continue this until you reach the end of the list. The largest unsorted element has now 'bubbled up' to its correct position.",
+                    "Repeat the entire process, excluding the already sorted elements at the end, until no swaps are needed in a pass."
+                ],
+                code: `def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+    return arr`,
+                visualizationHtml: `
+                    <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                         <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <button id="bbs-start-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md">Sort</button>
+                            <button id="bbs-reset-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="bbs-chart"></canvas>
+                        </div>
+                        <div id="bbs-status" class="text-center mt-2 font-medium h-6"></div>
+                    </div>`,
+            },
+            'bfs': {
+                title: 'Breadth-First Search (BFS)',
+                description: "BFS is a graph traversal algorithm that explores a graph level by level. It starts at a given node and explores all of its neighbors at the present depth before moving on to nodes at the next depth level. It's often used to find the shortest path in an unweighted graph.",
+                howItWorks: [
+                    "Start at a node, add it to a queue, and mark it as visited.",
+                    "While the queue is not empty, dequeue a node.",
+                    "Visit all of its unvisited neighbors.",
+                    "For each neighbor, mark it as visited and add it to the queue.",
+                    "Repeat until the queue is empty."
+                ],
+                code: `from collections import deque
+
+def bfs(graph, start_node):
+    visited = set()
+    queue = deque([start_node])
+    visited.add(start_node)
+    traversal_order = []
+
+    while queue:
+        node = queue.popleft()
+        traversal_order.append(node)
+        for neighbor in graph.get(node, []):
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+    return traversal_order`,
+                visualizationHtml: `
+                     <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                         <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <label for="graph-start-node">Start Node:</label>
+                            <select id="graph-start-node-bfs" class="border rounded px-2 py-1">
+                                <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option>
+                            </select>
+                            <button id="graph-start-btn-bfs" class="px-4 py-2 font-semibold rounded-lg shadow-md">Traverse</button>
+                            <button id="graph-reset-btn-bfs" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div class="chart-container mx-auto" style="height: 350px;">
+                            <canvas id="graph-canvas-bfs" width="600" height="350"></canvas>
+                        </div>
+                        <div id="graph-status-bfs" class="text-center mt-2 font-medium h-6"></div>
+                    </div>`,
+            },
+            'dfs': {
+                title: 'Depth-First Search (DFS)',
+                description: "DFS is a graph traversal algorithm that explores as far as possible along each branch before backtracking. It starts at a selected node and explores the branch fully before moving to the next branch. It can be implemented using recursion (which uses an implicit stack) or an explicit stack.",
+                howItWorks: [
+                    "Start at a node and mark it as visited.",
+                    "For each of the node's neighbors, if it hasn't been visited, recursively call DFS on that neighbor.",
+                    "Once all branches from the current node have been explored, the algorithm backtracks to the previous node."
+                ],
+                code: `def dfs(graph, start_node, visited=None):
+    if visited is None:
+        visited = set()
+    
+    traversal_order = []
+    
+    def _dfs_recursive(node):
+        visited.add(node)
+        traversal_order.append(node)
+        for neighbor in graph.get(node, []):
+            if neighbor not in visited:
+                _dfs_recursive(neighbor)
+
+    _dfs_recursive(start_node)
+    return traversal_order`,
+                 visualizationHtml: `
+                     <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                         <div class="viz-controls flex items-center justify-center space-x-4 mb-4">
+                            <label for="graph-start-node">Start Node:</label>
+                            <select id="graph-start-node-dfs" class="border rounded px-2 py-1">
+                                <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option>
+                            </select>
+                            <button id="graph-start-btn-dfs" class="px-4 py-2 font-semibold rounded-lg shadow-md">Traverse</button>
+                            <button id="graph-reset-btn-dfs" class="px-4 py-2 font-semibold rounded-lg shadow-md bg-gray-500 hover:bg-gray-600">Reset</button>
+                        </div>
+                        <div class="chart-container mx-auto" style="height: 350px;">
+                            <canvas id="graph-canvas-dfs" width="600" height="350"></canvas>
+                        </div>
+                        <div id="graph-status-dfs" class="text-center mt-2 font-medium h-6"></div>
+                    </div>`,
+            }
+        };
+
+        const contentArea = document.getElementById('content-area');
+        let currentChart = null;
+        let animationRunning = false;
+        
+        const disableControls = () => {
+            animationRunning = true;
+            document.querySelectorAll('.viz-controls button, .viz-controls input, .viz-controls select').forEach(el => el.disabled = true);
+        };
+
+        const enableControls = () => {
+            animationRunning = false;
+            document.querySelectorAll('.viz-controls button, .viz-controls input, .viz-controls select').forEach(el => el.disabled = false);
+        };
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function updateContent(hash) {
+            if (animationRunning) return;
+            const algorithmId = hash.substring(1) || 'linear-search';
+            const data = algorithmsData[algorithmId];
+            if (!data) return;
+
+            if (currentChart) {
+                currentChart.destroy();
+                currentChart = null;
+            }
+
+            let howItWorksHtml = data.howItWorks.map(step => `<li class="mb-2">${step}</li>`).join('');
+
+            contentArea.innerHTML = `
+                <div class="space-y-8">
+                    <h1 class="text-4xl font-bold text-gray-900">${data.title}</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                        <h2 class="text-2xl font-semibold mb-3">What is it?</h2>
+                        <p class="text-lg leading-relaxed">${data.description}</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                        <h2 class="text-2xl font-semibold mb-3">How it works</h2>
+                        <ol class="list-decimal list-inside text-lg space-y-2">${howItWorksHtml}</ol>
+                    </div>
+
+                    <div>
+                        <h2 class="text-2xl font-semibold mb-3">Interactive Visualization</h2>
+                        ${data.visualizationHtml}
+                    </div>
+                    
+                    <div>
+                        <h2 class="text-2xl font-semibold mb-3">Python Code</h2>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                            <pre><code>${data.code}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === hash);
+            });
+            
+            initializeVisualization(algorithmId);
+        }
+        
+        function initializeVisualization(id) {
+            if (id === 'linear-search') setupLinearSearch();
+            if (id === 'binary-search') setupBinarySearch();
+            if (id === 'bubble-sort') setupBubbleSort();
+            if (id === 'bfs') setupGraph('bfs');
+            if (id === 'dfs') setupGraph('dfs');
+        }
+
+        window.copyCode = function(button) {
+            const pre = button.nextElementSibling;
+            const code = pre.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                button.textContent = 'Copied!';
+                setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+            });
+        }
+
+        async function setupLinearSearch() {
+            const container = document.getElementById('ls-array-container');
+            const statusEl = document.getElementById('ls-status');
+            const startBtn = document.getElementById('ls-start-btn');
+            const resetBtn = document.getElementById('ls-reset-btn');
+            const targetInput = document.getElementById('ls-target');
+            const array = [5, 12, 1, 9, 20, 7, 15];
+            
+            const createArrayUI = () => {
+                container.innerHTML = '';
+                statusEl.textContent = 'Enter a target and click Search.';
+                array.forEach((val, i) => {
+                    const el = document.createElement('div');
+                    el.className = "flex flex-col items-center justify-end";
+                    el.innerHTML = `
+                        <div id="ls-ptr-top-${i}" class="h-6 text-sm font-bold"></div>
+                        <div id="ls-box-${i}" class="w-12 h-12 flex items-center justify-center border-2 border-gray-400 bg-gray-100 rounded transition-all duration-500">${val}</div>
+                        <div id="ls-ptr-bottom-${i}" class="h-6 text-xs text-center">${i}</div>`;
+                    container.appendChild(el);
+                });
+            };
+            
+            const resetUI = () => {
+                createArrayUI();
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+
+            startBtn.onclick = async () => {
+                if (animationRunning) return;
+                disableControls();
+                resetUI();
+                const target = parseInt(targetInput.value);
+                statusEl.textContent = `Searching for ${target}...`;
+
+                let found = false;
+                for (let i = 0; i < array.length; i++) {
+                    const box = document.getElementById(`ls-box-${i}`);
+                    statusEl.textContent = `Checking index ${i} (value ${array[i]}).`;
+                    box.classList.remove('bg-gray-100');
+                    box.classList.add('bg-blue-300');
+
+                    await sleep(1000);
+                    
+                    if (array[i] === target) {
+                        statusEl.textContent = `Found ${target} at index ${i}!`;
+                        box.classList.remove('bg-blue-300');
+                        box.classList.add('bg-green-400');
+                        found = true;
+                        break;
+                    }
+                    box.classList.remove('bg-blue-300');
+                    box.classList.add('bg-gray-100');
+                }
+
+                if (!found) {
+                     statusEl.textContent = `Target ${target} not found.`;
+                }
+                enableControls();
+            };
+            createArrayUI();
+        }
+        
+        async function setupBinarySearch() {
+            const container = document.getElementById('bs-array-container');
+            const statusEl = document.getElementById('bs-status');
+            const startBtn = document.getElementById('bs-start-btn');
+            const resetBtn = document.getElementById('bs-reset-btn');
+            const targetInput = document.getElementById('bs-target');
+            const array = [2, 5, 7, 8, 11, 12, 16, 19, 22, 25, 30];
+            
+            const createArrayUI = () => {
+                container.innerHTML = '';
+                statusEl.textContent = 'Enter a target and click Search.';
+                array.forEach((val, i) => {
+                    const el = document.createElement('div');
+                    el.className = "flex flex-col items-center justify-end";
+                    el.innerHTML = `
+                        <div id="ptr-top-${i}" class="h-6 text-sm font-bold"></div>
+                        <div id="box-${i}" class="w-12 h-12 flex items-center justify-center border-2 border-gray-400 bg-gray-100 rounded transition-all duration-500">${val}</div>
+                        <div id="ptr-bottom-${i}" class="h-6 text-xs text-center">${i}</div>`;
+                    container.appendChild(el);
+                });
+            };
+            
+            const resetUI = () => {
+                createArrayUI();
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+
+            startBtn.onclick = async () => {
+                if (animationRunning) return;
+                disableControls();
+                resetUI();
+                const target = parseInt(targetInput.value);
+                statusEl.textContent = `Searching for ${target}...`;
+
+                let left = 0, right = array.length - 1;
+                let found = false;
+                
+                while(left <= right) {
+                    for (let i = 0; i < array.length; i++) {
+                        document.getElementById(`box-${i}`).classList.toggle('opacity-30', i < left || i > right);
+                        document.getElementById(`ptr-top-${i}`).textContent = '';
+                    }
+                    document.getElementById(`ptr-top-${left}`).textContent = 'L';
+                    document.getElementById(`ptr-top-${right}`).textContent = 'R';
+                    
+                    let mid = Math.floor((left + right) / 2);
+                    statusEl.textContent = `Range is [${left}, ${right}]. Checking middle index ${mid} (value ${array[mid]}).`;
+                    document.getElementById(`ptr-top-${mid}`).innerHTML += '<span class="text-blue-600"> M</span>';
+                    const midBox = document.getElementById(`box-${mid}`);
+                    midBox.classList.remove('bg-gray-100');
+                    midBox.classList.add('bg-blue-300');
+
+                    await sleep(1500);
+
+                    if (array[mid] === target) {
+                        statusEl.textContent = `Found ${target} at index ${mid}!`;
+                        midBox.classList.remove('bg-blue-300');
+                        midBox.classList.add('bg-green-400');
+                        found = true;
+                        break;
+                    } else if (array[mid] < target) {
+                        statusEl.textContent = `${array[mid]} < ${target}. Searching right half.`;
+                        left = mid + 1;
+                    } else {
+                        statusEl.textContent = `${array[mid]} > ${target}. Searching left half.`;
+                        right = mid - 1;
+                    }
+                    midBox.classList.remove('bg-blue-300');
+                    midBox.classList.add('bg-gray-100');
+                    await sleep(1500);
+                }
+
+                if (!found) {
+                     statusEl.textContent = `Target ${target} not found in the array.`;
+                }
+                enableControls();
+            };
+            createArrayUI();
+        }
+
+        async function setupBubbleSort() {
+            const ctx = document.getElementById('bbs-chart').getContext('2d');
+            const statusEl = document.getElementById('bbs-status');
+            const startBtn = document.getElementById('bbs-start-btn');
+            const resetBtn = document.getElementById('bbs-reset-btn');
+            let data = [64, 34, 25, 12, 22, 11, 90, 50];
+            
+            const createChart = (arr, highlight = []) => {
+                if (currentChart) currentChart.destroy();
+                const colors = arr.map((_, i) => highlight.includes(i) ? 'rgba(255, 99, 132, 0.8)' : 'rgba(54, 162, 235, 0.6)');
+
+                currentChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: arr.map(String),
+                        datasets: [{
+                            label: 'Value',
+                            data: arr,
+                            backgroundColor: colors,
+                            borderColor: colors.map(c => c.replace('0.6', '1').replace('0.8', '1')),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                        scales: {
+                            y: { beginAtZero: true },
+                            x: { ticks: { font: { size: 14 } } }
+                        },
+                        animation: { duration: 200 }
+                    }
+                });
+            };
+
+            const resetUI = () => {
+                data = [64, 34, 25, 12, 22, 11, 90, 50];
+                statusEl.textContent = 'Click Sort to begin.';
+                createChart(data);
+                enableControls();
+            };
+
+            resetBtn.onclick = resetUI;
+            startBtn.onclick = async () => {
+                if(animationRunning) return;
+                disableControls();
+                let arr = [...data];
+                let n = arr.length;
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < n - i - 1; j++) {
+                        statusEl.textContent = `Comparing ${arr[j]} and ${arr[j+1]}.`;
+                        createChart(arr, [j, j+1]);
+                        await sleep(500);
+                        if (arr[j] > arr[j + 1]) {
+                            statusEl.textContent = `Swapping ${arr[j]} and ${arr[j+1]}.`;
+                            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                            createChart(arr, [j, j+1]);
+                            await sleep(500);
+                        }
+                    }
+                }
+                statusEl.textContent = 'Sort complete!';
+                createChart(arr);
+                enableControls();
+            };
+
+            resetUI();
+        }
+
+        async function setupGraph(type) {
+            const canvas = document.getElementById(`graph-canvas-${type}`);
+            const ctx = canvas.getContext('2d');
+            const statusEl = document.getElementById(`graph-status-${type}`);
+            const startBtn = document.getElementById(`graph-start-btn-${type}`);
+            const resetBtn = document.getElementById(`graph-reset-btn-${type}`);
+            const startNodeSelect = document.getElementById(`graph-start-node-${type}`);
+
+            const graphData = {
+                'A': ['B', 'C'], 'B': ['A', 'D', 'E'], 'C': ['A', 'F'],
+                'D': ['B'], 'E': ['B', 'F'], 'F': ['C', 'E']
+            };
+            const positions = {
+                A: { x: 300, y: 50 }, B: { x: 150, y: 150 }, C: { x: 450, y: 150 },
+                D: { x: 100, y: 250 }, E: { x: 250, y: 250 }, F: { x: 400, y: 250 }
+            };
+
+            const drawGraph = (visited = new Set(), current = null) => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#CBD5E0';
+                for (const node in graphData) {
+                    for (const neighbor of graphData[node]) {
+                        ctx.beginPath();
+                        ctx.moveTo(positions[node].x, positions[node].y);
+                        ctx.lineTo(positions[neighbor].x, positions[neighbor].y);
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.font = 'bold 20px Inter';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (const node in positions) {
+                    const { x, y } = positions[node];
+                    ctx.beginPath();
+                    if (node === current) ctx.fillStyle = '#F56565'; // Red
+                    else if (visited.has(node)) ctx.fillStyle = '#68D391'; // Green
+                    else ctx.fillStyle = '#63B3ED'; // Blue
+                    ctx.arc(x, y, 20, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = 'white';
+                    ctx.fillText(node, x, y);
+                }
+            };
+            
+            const resetUI = () => {
+                drawGraph();
+                statusEl.textContent = 'Select a start node and click Traverse.';
+                enableControls();
+            }
+
+            resetBtn.onclick = resetUI;
+
+            startBtn.onclick = async () => {
+                if (animationRunning) return;
+                disableControls();
+                
+                const startNode = startNodeSelect.value;
+                const visited = new Set();
+                let traversalOrder = [];
+                
+                statusEl.textContent = `Starting ${type.toUpperCase()} from ${startNode}...`;
+                drawGraph();
+                await sleep(500);
+
+                if (type === 'bfs') {
+                    const queue = [startNode];
+                    visited.add(startNode);
+                    
+                    while (queue.length > 0) {
+                        const node = queue.shift();
+                        traversalOrder.push(node);
+                        statusEl.textContent = `Visiting: ${node}. Traversed: ${traversalOrder.join(', ')}`;
+                        drawGraph(visited, node);
+                        await sleep(1000);
+                        
+                        for (const neighbor of graphData[node]) {
+                            if (!visited.has(neighbor)) {
+                                visited.add(neighbor);
+                                queue.push(neighbor);
+                            }
+                        }
+                    }
+                } else { // dfs
+                    const stack = [startNode];
+                    const _dfs = async (node) => {
+                         if (visited.has(node)) return;
+                         visited.add(node);
+                         traversalOrder.push(node);
+                         statusEl.textContent = `Visiting: ${node}. Traversed: ${traversalOrder.join(', ')}`;
+                         drawGraph(visited, node);
+                         await sleep(1000);
+                         for (const neighbor of graphData[node]) {
+                            await _dfs(neighbor);
+                         }
+                    }
+                    await _dfs(startNode);
+                }
+                statusEl.textContent = `Traversal complete! Order: ${traversalOrder.join(', ')}`;
+                drawGraph(visited);
+                enableControls();
+            };
+            resetUI();
+        }
+
+        window.addEventListener('hashchange', () => updateContent(window.location.hash));
+        window.addEventListener('load', () => {
+            const hash = window.location.hash || '#linear-search';
+            updateContent(hash);
+        });
+
+    </script>
+</body>
+</html>
